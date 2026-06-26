@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales Drill — Final Results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B0D10;
+    --panel:#15191E;
+    --panel-2:#1B2026;
+    --line:rgba(242,239,233,0.09);
+    --line-strong:rgba(242,239,233,0.16);
+    --bone:#F2EFE9;
+    --bone-dim:#8C93A0;
+    --gold:#F2B705;
+    --signal:#FF5A4E;
+    --teal:#34D8A6;
+    --silver:#C9CDD3;
+    --bronze:#C97B3D;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 12% 0%, rgba(242,183,5,0.07), transparent 45%),
+      radial-gradient(circle at 88% 8%, rgba(52,216,166,0.06), transparent 45%),
+      var(--ink);
+    color:var(--bone);
+    font-family:'Inter',sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px 80px;}
+
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin:0 0 14px;
+  }
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 22px;}
+  .section-title{
+    font-family:'Anton',sans-serif;
+    font-size:28px;
+    letter-spacing:0.01em;
+    text-transform:uppercase;
+    margin:0;
+  }
+  .section-note{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    color:var(--bone-dim);
+  }
+  section{margin-top:64px;}
+  section:first-of-type{margin-top:0;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:70px 0 46px;
+    border-bottom:1px solid var(--line);
+  }
+  .hero-title{
+    font-family:'Anton',sans-serif;
+    font-size:clamp(48px,9vw,108px);
+    line-height:0.96;
+    text-transform:uppercase;
+    margin:0;
+    letter-spacing:0.01em;
+  }
+  .hero-title span{color:var(--gold);}
+  .hero-sub{
+    max-width:560px;
+    color:var(--bone-dim);
+    font-size:16px;
+    margin:20px 0 38px;
+  }
+  .hero-stats{display:flex;gap:40px;flex-wrap:wrap;}
+  .hero-stats div{display:flex;flex-direction:column;gap:4px;}
+  .hero-stats .num{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;
+    font-size:30px;
+  }
+  .hero-stats .num.signal{color:var(--signal);}
+  .hero-stats .lbl{
+    font-size:11px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--bone-dim);
+  }
+
+  /* ---------- SCOREBOARD ---------- */
+  .scoreboard-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .tile{
+    background:var(--panel);
+    padding:22px 20px;
+    display:flex;flex-direction:column;gap:10px;
+    min-height:108px;
+  }
+  .tile-label{
+    font-size:11px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--bone-dim);
+  }
+  .tile-value{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;
+    font-size:26px;
+  }
+  .tile.accent .tile-value{color:var(--gold);}
+  .tile.accent2 .tile-value{color:var(--signal);}
+
+  /* ---------- PODIUM ---------- */
+  .podium-row{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  .podium-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    padding:24px 20px 0;
+    display:flex;flex-direction:column;
+  }
+  .podium-card h3{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--bone-dim);
+    margin:0 0 22px;
+  }
+  .podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;height:200px;}
+  .step{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;flex:1;height:100%;}
+  .medal{
+    font-family:'Anton',sans-serif;
+    font-size:15px;
+    width:26px;height:26px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:8px;
+    background:var(--panel-2);
+    border:1px solid var(--line-strong);
+  }
+  .rank1 .medal{background:var(--gold);color:var(--ink);}
+  .rank2 .medal{background:var(--silver);color:var(--ink);}
+  .rank3 .medal{background:var(--bronze);color:var(--ink);}
+  .rank1{order:2;}
+  .rank2{order:1;}
+  .rank3{order:3;}
+  .bar{
+    width:100%;
+    border-radius:4px 4px 0 0;
+    display:flex;flex-direction:column;align-items:center;
+    justify-content:flex-start;
+    padding-top:10px;
+    position:relative;
+    transition:height 1s cubic-bezier(.2,.8,.2,1);
+  }
+  .rank1 .bar{background:linear-gradient(180deg,var(--gold),rgba(242,183,5,0.55));box-shadow:0 0 28px rgba(242,183,5,0.35);}
+  .rank2 .bar{background:linear-gradient(180deg,var(--silver),rgba(201,205,211,0.4));}
+  .rank3 .bar{background:linear-gradient(180deg,var(--bronze),rgba(201,123,61,0.4));}
+  .bname{font-size:11.5px;font-weight:600;color:var(--ink);text-align:center;padding:0 4px;line-height:1.25;}
+  .bval{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:15px;color:var(--ink);margin-top:2px;}
+  .podium-foot{
+    font-size:12px;color:var(--bone-dim);
+    border-top:1px solid var(--line);
+    margin-top:18px;padding:14px 0 18px;
+  }
+
+  /* ---------- ROSTER TABLE ---------- */
+  .roster{width:100%;border-collapse:collapse;}
+  .roster th{
+    text-align:left;
+    font-size:11px;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--bone-dim);
+    padding:0 14px 12px;
+    border-bottom:1px solid var(--line-strong);
+  }
+  .roster td{
+    padding:14px 14px;
+    border-bottom:1px solid var(--line);
+    font-size:14px;
+  }
+  .roster td.num, .roster th.num{font-family:'JetBrains Mono',monospace;text-align:right;}
+  .roster tr.lead td{background:rgba(242,183,5,0.06);}
+  .roster tr.lead td:first-child{border-left:3px solid var(--gold);padding-left:11px;}
+  .roster td:first-child{font-weight:600;}
+  .roster .zero{color:var(--bone-dim);}
+
+  /* ---------- DONUTS ---------- */
+  .donut-row{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+  .donut-card{background:var(--panel);border:1px solid var(--line);padding:26px;display:flex;gap:28px;align-items:center;flex-wrap:wrap;}
+  .donut-card h3{
+    font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--bone-dim);
+    width:100%;margin:0 0 4px;
+  }
+  .donut{width:168px;height:168px;border-radius:50%;position:relative;flex-shrink:0;}
+  .donut::after{content:'';position:absolute;inset:19%;border-radius:50%;background:var(--panel);}
+  .donut-center{position:absolute;inset:19%;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .donut-center .dv{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:18px;}
+  .donut-center .dl{font-size:9.5px;color:var(--bone-dim);letter-spacing:0.06em;text-transform:uppercase;margin-top:2px;}
+  .legend{display:flex;flex-direction:column;gap:9px;flex:1;min-width:160px;}
+  .legend-row{display:flex;align-items:center;gap:9px;font-size:13.5px;}
+  .swatch{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+  .legend-row .pct{margin-left:auto;font-family:'JetBrains Mono',monospace;color:var(--bone-dim);}
+
+  /* ---------- HBAR LISTS ---------- */
+  .hbars{display:flex;flex-direction:column;gap:14px;}
+  .hbar-row{display:grid;grid-template-columns:130px 1fr 90px;align-items:center;gap:14px;}
+  .hbar-name{font-size:13.5px;font-weight:600;}
+  .hbar-track{height:14px;background:var(--panel-2);border-radius:3px;overflow:hidden;}
+  .hbar-fill{height:100%;border-radius:3px;transition:width 1.1s cubic-bezier(.2,.8,.2,1);}
+  .hbar-val{font-family:'JetBrains Mono',monospace;font-size:13px;text-align:right;color:var(--bone-dim);}
+
+  .candidate-row{display:grid;grid-template-columns:24px 150px 1fr 80px;align-items:center;gap:12px;margin-bottom:11px;}
+  .candidate-rank{font-family:'JetBrains Mono',monospace;color:var(--bone-dim);font-size:12px;}
+  .candidate-name{font-size:13px;font-weight:500;}
+  .candidate-track{height:10px;background:var(--panel-2);border-radius:3px;overflow:hidden;}
+  .candidate-fill{height:100%;background:linear-gradient(90deg,var(--teal),rgba(52,216,166,0.45));border-radius:3px;transition:width 1.1s cubic-bezier(.2,.8,.2,1);}
+  .candidate-val{font-family:'JetBrains Mono',monospace;font-size:12px;text-align:right;color:var(--bone-dim);}
+
+  /* ---------- CLUSTERED ---------- */
+  .cluster-card{background:var(--panel);border:1px solid var(--line);padding:26px;}
+  .cluster-key{display:flex;gap:18px;margin-bottom:20px;font-size:12px;color:var(--bone-dim);}
+  .cluster-key span{display:inline-flex;align-items:center;gap:6px;}
+  .cluster-key .sw{width:10px;height:10px;border-radius:2px;}
+  .cluster-row{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center;margin-bottom:12px;}
+  .cluster-name{font-size:13px;font-weight:600;}
+  .cluster-bars{display:flex;flex-direction:column;gap:4px;}
+  .cluster-track{height:10px;background:var(--panel-2);border-radius:3px;position:relative;overflow:hidden;}
+  .cluster-fill{height:100%;border-radius:3px;transition:width 1.1s cubic-bezier(.2,.8,.2,1);}
+  .cluster-fill.attend{background:var(--gold);}
+  .cluster-fill.join{background:var(--teal);}
+  .cluster-num{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--bone-dim);position:absolute;right:6px;top:-1px;line-height:10px;}
+
+  /* ---------- DEBRIEF ---------- */
+  .debrief-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+  .debrief-card{background:var(--panel);padding:24px 22px;display:flex;flex-direction:column;gap:8px;}
+  .debrief-card .dval{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:24px;color:var(--gold);}
+  .debrief-card .dlbl{font-size:12px;color:var(--bone-dim);}
+  .captains{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px;}
+  .captain{background:var(--panel-2);border:1px solid var(--line);padding:16px 18px;}
+  .captain .clabel{font-size:11px;color:var(--bone-dim);text-transform:uppercase;letter-spacing:0.07em;}
+  .captain .cname{font-family:'Anton',sans-serif;font-size:18px;text-transform:uppercase;margin:6px 0 2px;}
+  .captain .cval{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--gold);}
+
+  footer{
+    margin-top:70px;padding-top:24px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
+    font-size:12px;color:var(--bone-dim);
+  }
+
+  /* ---------- ENTRANCE ---------- */
+  .reveal{opacity:0;transform:translateY(14px);animation:rise 0.7s ease forwards;}
+  @keyframes rise{to{opacity:1;transform:translateY(0);}}
+  @media (prefers-reduced-motion: reduce){
+    .reveal{animation:none;opacity:1;transform:none;}
+    .bar,.hbar-fill,.candidate-fill,.cluster-fill{transition:none;}
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:880px){
+    .scoreboard-grid{grid-template-columns:repeat(2,1fr);}
+    .podium-row{grid-template-columns:1fr;}
+    .donut-row{grid-template-columns:1fr;}
+    .debrief-grid{grid-template-columns:1fr;}
+    .captains{grid-template-columns:1fr;}
+    .hero-stats{gap:26px;}
+    .roster{font-size:12px;}
+    .candidate-row,.cluster-row{grid-template-columns:1fr;}
+    .candidate-row .candidate-rank, .candidate-row .candidate-name, .candidate-row .candidate-val{display:inline;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero reveal">
+    <p class="eyebrow">Digital Nest &middot; Masterclass &rarr; Course Conversion Ops</p>
+    <h1 class="hero-title">Sales Drill<br><span>Final Results</span></h1>
+    <p class="hero-sub">Eight callers ran the same masterclass funnel. Here's who turned attendees into revenue — and who's leading the floor.</p>
+    <div class="hero-stats">
+      <div><span class="num">67</span><span class="lbl">Attendees</span></div>
+      <div><span class="num">10</span><span class="lbl">Course Joins</span></div>
+      <div><span class="num">₹12.28L</span><span class="lbl">Revenue</span></div>
+      <div><span class="num signal">14.93%</span><span class="lbl">Conversion Rate</span></div>
+    </div>
+  </header>
+
+  <!-- SCOREBOARD -->
+  <section class="reveal" style="animation-delay:.05s">
+    <div class="section-head">
+      <h2 class="section-title">Ops Scoreboard</h2>
+      <span class="section-note">8 metrics &middot; full campaign</span>
+    </div>
+    <div class="scoreboard-grid">
+      <div class="tile"><span class="tile-label">Masterclass Attendees</span><span class="tile-value">67</span></div>
+      <div class="tile"><span class="tile-label">Course Joinees</span><span class="tile-value">10</span></div>
+      <div class="tile accent"><span class="tile-label">Revenue Generated</span><span class="tile-value">₹12,27,612</span></div>
+      <div class="tile accent2"><span class="tile-label">Conversion Rate</span><span class="tile-value">14.93%</span></div>
+      <div class="tile"><span class="tile-label">Avg Revenue / Join</span><span class="tile-value">₹1,22,761</span></div>
+      <div class="tile"><span class="tile-label">Revenue / Attendee</span><span class="tile-value">₹18,323</span></div>
+      <div class="tile"><span class="tile-label">Avg Attendees / Caller</span><span class="tile-value">8.38</span></div>
+      <div class="tile"><span class="tile-label">Avg Joins / Caller*</span><span class="tile-value">2.5</span></div>
+    </div>
+    <p class="section-note" style="margin-top:10px;">*Averaged across callers who landed at least one join.</p>
+  </section>
+
+  <!-- PODIUM -->
+  <section class="reveal" style="animation-delay:.08s">
+    <div class="section-head">
+      <h2 class="section-title">Top Performers</h2>
+      <span class="section-note">ranked by category</span>
+    </div>
+    <div class="podium-row">
+
+      <div class="podium-card">
+        <h3>Most Attendees</h3>
+        <div class="podium">
+          <div class="step rank2">
+            <div class="medal">2</div>
+            <div class="bar" style="height:93%;background:linear-gradient(180deg,var(--silver),rgba(201,205,211,.4));">
+              <span class="bname">Srinidhi</span><span class="bval">14</span>
+            </div>
+          </div>
+          <div class="step rank1">
+            <div class="medal">1</div>
+            <div class="bar" style="height:100%;">
+              <span class="bname">Hema</span><span class="bval">15</span>
+            </div>
+          </div>
+          <div class="step rank3">
+            <div class="medal">3</div>
+            <div class="bar" style="height:67%;background:linear-gradient(180deg,var(--bronze),rgba(201,123,61,.4));">
+              <span class="bname">Priyanka &amp; Vaishnavi</span><span class="bval">10</span>
+            </div>
+          </div>
+        </div>
+        <p class="podium-foot">Priyanka and Vaishnavi tie for 3rd at 10 each.</p>
+      </div>
+
+      <div class="podium-card">
+        <h3>Most Course Joins</h3>
+        <div class="podium">
+          <div class="step rank2">
+            <div class="medal">2</div>
+            <div class="bar" style="height:75%;background:linear-gradient(180deg,var(--silver),rgba(201,205,211,.4));">
+              <span class="bname">Hema</span><span class="bval">3</span>
+            </div>
+          </div>
+          <div class="step rank1">
+            <div class="medal">1</div>
+            <div class="bar" style="height:100%;">
+              <span class="bname">Srinidhi</span><span class="bval">4</span>
+            </div>
+          </div>
+          <div class="step rank3">
+            <div class="medal">3</div>
+            <div class="bar" style="height:50%;background:linear-gradient(180deg,var(--bronze),rgba(201,123,61,.4));">
+              <span class="bname">Vaishnavi</span><span class="bval">2</span>
+            </div>
+          </div>
+        </div>
+        <p class="podium-foot">Priyanka rounds out 4th with 1 join.</p>
+      </div>
+
+      <div class="podium-card">
+        <h3>Most Revenue</h3>
+        <div class="podium">
+          <div class="step rank2">
+            <div class="medal">2</div>
+            <div class="bar" style="height:51%;background:linear-gradient(180deg,var(--silver),rgba(201,205,211,.4));">
+              <span class="bname">Srinidhi</span><span class="bval">₹3.21L</span>
+            </div>
+          </div>
+          <div class="step rank1">
+            <div class="medal">1</div>
+            <div class="bar" style="height:100%;">
+              <span class="bname">Hema</span><span class="bval">₹6.26L</span>
+            </div>
+          </div>
+          <div class="step rank3">
+            <div class="medal">3</div>
+            <div class="bar" style="height:24%;background:linear-gradient(180deg,var(--bronze),rgba(201,123,61,.4));">
+              <span class="bname">Vaishnavi</span><span class="bval">₹1.50L</span>
+            </div>
+          </div>
+        </div>
+        <p class="podium-foot">Priyanka closes 4th with ₹1.30L.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ROSTER -->
+  <section class="reveal" style="animation-delay:.1s">
+    <div class="section-head">
+      <h2 class="section-title">Full Roster</h2>
+      <span class="section-note">sorted by revenue</span>
+    </div>
+    <table class="roster">
+      <thead>
+        <tr>
+          <th>Caller</th>
+          <th class="num">Attendees</th>
+          <th class="num">Joins</th>
+          <th class="num">Conversion</th>
+          <th class="num">Revenue</th>
+          <th class="num">Revenue Share</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="lead"><td>Hema</td><td class="num">15</td><td class="num">3</td><td class="num">20.00%</td><td class="num">₹6,26,167</td><td class="num">51.00%</td></tr>
+        <tr><td>Srinidhi</td><td class="num">14</td><td class="num">4</td><td class="num">28.57%</td><td class="num">₹3,21,445</td><td class="num">26.18%</td></tr>
+        <tr><td>Vaishnavi</td><td class="num">10</td><td class="num">2</td><td class="num">20.00%</td><td class="num">₹1,50,000</td><td class="num">12.22%</td></tr>
+        <tr><td>Priyanka</td><td class="num">10</td><td class="num">1</td><td class="num">10.00%</td><td class="num">₹1,30,000</td><td class="num">10.60%</td></tr>
+        <tr><td>Umang</td><td class="num">6</td><td class="num zero">0</td><td class="num zero">0.00%</td><td class="num zero">₹0</td><td class="num zero">—</td></tr>
+        <tr><td>Hakshala</td><td class="num">5</td><td class="num zero">0</td><td class="num zero">0.00%</td><td class="num zero">₹0</td><td class="num zero">—</td></tr>
+        <tr><td>Devansh</td><td class="num">5</td><td class="num zero">0</td><td class="num zero">0.00%</td><td class="num zero">₹0</td><td class="num zero">—</td></tr>
+        <tr><td>Aashna</td><td class="num">2</td><td class="num zero">0</td><td class="num zero">0.00%</td><td class="num zero">₹0</td><td class="num zero">—</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- DONUTS -->
+  <section class="reveal" style="animation-delay:.12s">
+    <div class="section-head">
+      <h2 class="section-title">Share Of The Floor</h2>
+      <span class="section-note">who's carrying the funnel</span>
+    </div>
+    <div class="donut-row">
+
+      <div class="donut-card">
+        <h3>Attendance Contribution</h3>
+        <div class="donut" style="background:conic-gradient(var(--gold) 0% 22.39%, var(--teal) 22.39% 43.29%, var(--signal) 43.29% 58.22%, var(--silver) 58.22% 73.15%, var(--bone-dim) 73.15% 100%);">
+          <div class="donut-center"><span class="dv">67</span><span class="dl">Attendees</span></div>
+        </div>
+        <div class="legend">
+          <div class="legend-row"><span class="swatch" style="background:var(--gold);"></span>Hema<span class="pct">22.39%</span></div>
+          <div class="legend-row"><span class="swatch" style="background:var(--teal);"></span>Srinidhi<span class="pct">20.90%</span></div>
+          <div class="legend-row"><span class="swatch" style="background:var(--signal);"></span>Priyanka<span class="pct">14.93%</span></div>
+          <div class="legend-row"><span class="swatch" style="background:var(--silver);"></span>Vaishnavi<span class="pct">14.93%</span></div>
+          <div class="legend-row"><span class="swatch" style="background:var(--bone-dim);"></span>Umang, Hakshala, Devansh, Aashna<span class="pct">26.85%</span></div>
+        </div>
+      </div>
+
+      <div class="donut-card">
+        <h3>Revenue Contribution</h3>
+        <div class="donut" style="background:conic-gradient(var(--gold) 0% 51%, var(--teal) 51% 77.18%, var(--signal) 77.18% 89.4%, var(--silver) 89.4% 100%);">
+          <div class="donut-center"><span class="dv">₹12.28L</span><span class="dl">Revenue</span></div>
+        </div>
+        <div class="legend">
+          <div class="legend-row"><span class="swatch" style="background:var(--gold);"></span>Hema<span class="pct">51.00%</span></div>
+          <div class="legend-row"><span class="swatch" style="background:var(--teal);"></span>Srinidhi<span class="pct">26.18%</span></div>
+          <div class="legend-row"><span class="swatch" style="background:var(--signal);"></span>Vaishnavi<span class="pct">12.22%</span></div>
+          <div class="legend-row"><span class="swatch" style="background:var(--silver);"></span>Priyanka<span class="pct">10.60%</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- REVENUE PER JOIN -->
+  <section class="reveal" style="animation-delay:.14s">
+    <div class="section-head">
+      <h2 class="section-title">Conversion Efficiency</h2>
+      <span class="section-note">revenue generated per course join</span>
+    </div>
+    <div class="cluster-card">
+      <div class="hbars">
+        <div class="hbar-row">
+          <span class="hbar-name">Hema</span>
+          <div class="hbar-track"><div class="hbar-fill" style="width:100%;background:var(--gold);"></div></div>
+          <span class="hbar-val">₹2,08,722</span>
+        </div>
+        <div class="hbar-row">
+          <span class="hbar-name">Priyanka</span>
+          <div class="hbar-track"><div class="hbar-fill" style="width:62.3%;background:var(--teal);"></div></div>
+          <span class="hbar-val">₹1,30,000</span>
+        </div>
+        <div class="hbar-row">
+          <span class="hbar-name">Srinidhi</span>
+          <div class="hbar-track"><div class="hbar-fill" style="width:38.5%;background:var(--teal);"></div></div>
+          <span class="hbar-val">₹80,361</span>
+        </div>
+        <div class="hbar-row">
+          <span class="hbar-name">Vaishnavi</span>
+          <div class="hbar-track"><div class="hbar-fill" style="width:35.9%;background:var(--teal);"></div></div>
+          <span class="hbar-val">₹75,000</span>
+        </div>
+      </div>
+      <p class="section-note" style="margin-top:18px;">Fewer joins, bigger tickets: Hema's joins are worth roughly 2.6&times; Vaishnavi's on average.</p>
+    </div>
+  </section>
+
+  <!-- ATTENDANCE VS JOINS -->
+  <section class="reveal" style="animation-delay:.16s">
+    <div class="section-head">
+      <h2 class="section-title">Attendance &rarr; Conversion</h2>
+      <span class="section-note">every caller, side by side</span>
+    </div>
+    <div class="cluster-card">
+      <div class="cluster-key">
+        <span><span class="sw" style="background:var(--gold);"></span>Attended</span>
+        <span><span class="sw" style="background:var(--teal);"></span>Joined</span>
+      </div>
+
+      <div class="cluster-row"><span class="cluster-name">Hema</span>
+        <div class="cluster-bars">
+          <div class="cluster-track"><div class="cluster-fill attend" style="width:100%;"></div><span class="cluster-num">15</span></div>
+          <div class="cluster-track"><div class="cluster-fill join" style="width:75%;"></div><span class="cluster-num">3</span></div>
+        </div></div>
+
+      <div class="cluster-row"><span class="cluster-name">Srinidhi</span>
+        <div class="cluster-bars">
+          <div class="cluster-track"><div class="cluster-fill attend" style="width:93.3%;"></div><span class="cluster-num">14</span></div>
+          <div class="cluster-track"><div class="cluster-fill join" style="width:100%;"></div><span class="cluster-num">4</span></div>
+        </div></div>
+
+      <div class="cluster-row"><span class="cluster-name">Priyanka</span>
+        <div class="cluster-bars">
+          <div class="cluster-track"><div class="cluster-fill attend" style="width:66.7%;"></div><span class="cluster-num">10</span></div>
+          <div class="cluster-track"><div class="cluster-fill join" style="width:25%;"></div><span class="cluster-num">1</span></div>
+        </div></div>
+
+      <div class="cluster-row"><span class="cluster-name">Vaishnavi</span>
+        <div class="cluster-bars">
+          <div class="cluster-track"><div class="cluster-fill attend" style="width:66.7%;"></div><span class="cluster-num">10</span></div>
+          <div class="cluster-track"><div class="cluster-fill join" style="width:50%;"></div><span class="cluster-num">2</span></div>
+        </div></div>
+
+      <div class="cluster-row"><span class="cluster-name">Umang</span>
+        <div class="cluster-bars">
+          <div class="cluster-track"><div class="cluster-fill attend" style="width:40%;"></div><span class="cluster-num">6</span></div>
+          <div class="cluster-track"><div class="cluster-fill join" style="width:0%;"></div><span class="cluster-num">0</span></div>
+        </div></div>
+
+      <div class="cluster-row"><span class="cluster-name">Hakshala</span>
+        <div class="cluster-bars">
+          <div class="cluster-track"><div class="cluster-fill attend" style="width:33.3%;"></div><span class="cluster-num">5</span></div>
+          <div class="cluster-track"><div class="cluster-fill join" style="width:0%;"></div><span class="cluster-num">0</span></div>
+        </div></div>
+
+      <div class="cluster-row"><span class="cluster-name">Devansh</span>
+        <div class="cluster-bars">
+          <div class="cluster-track"><div class="cluster-fill attend" style="width:33.3%;"></div><span class="cluster-num">5</span></div>
+          <div class="cluster-track"><div class="cluster-fill join" style="width:0%;"></div><span class="cluster-num">0</span></div>
+        </div></div>
+
+      <div class="cluster-row"><span class="cluster-name">Aashna</span>
+        <div class="cluster-bars">
+          <div class="cluster-track"><div class="cluster-fill attend" style="width:13.3%;"></div><span class="cluster-num">2</span></div>
+          <div class="cluster-track"><div class="cluster-fill join" style="width:0%;"></div><span class="cluster-num">0</span></div>
+        </div></div>
+
+      <p class="section-note" style="margin-top:6px;">Attended bars scaled to the campaign max (15). Joined bars scaled to the campaign max (4).</p>
+    </div>
+  </section>
+
+  <!-- CANDIDATE REVENUE -->
+  <section class="reveal" style="animation-delay:.18s">
+    <div class="section-head">
+      <h2 class="section-title">Revenue By Candidate</h2>
+      <span class="section-note">all 10 paid joins</span>
+    </div>
+    <div class="cluster-card">
+      <div class="candidate-row"><span class="candidate-rank">01</span><span class="candidate-name">Vishnu Vardhan</span><div class="candidate-track"><div class="candidate-fill" style="width:100%;"></div></div><span class="candidate-val">₹2,59,000</span></div>
+      <div class="candidate-row"><span class="candidate-rank">02</span><span class="candidate-name">Vivek Bajaj</span><div class="candidate-track"><div class="candidate-fill" style="width:88.8%;"></div></div><span class="candidate-val">₹2,30,000</span></div>
+      <div class="candidate-row"><span class="candidate-rank">03</span><span class="candidate-name">Sandhya</span><div class="candidate-track"><div class="candidate-fill" style="width:53.0%;"></div></div><span class="candidate-val">₹1,37,167</span></div>
+      <div class="candidate-row"><span class="candidate-rank">04</span><span class="candidate-name">Manda Shiva Sharan</span><div class="candidate-track"><div class="candidate-fill" style="width:50.2%;"></div></div><span class="candidate-val">₹1,30,000</span></div>
+      <div class="candidate-row"><span class="candidate-rank">05</span><span class="candidate-name">Ramcharan</span><div class="candidate-track"><div class="candidate-fill" style="width:38.6%;"></div></div><span class="candidate-val">₹1,00,000</span></div>
+      <div class="candidate-row"><span class="candidate-rank">06</span><span class="candidate-name">Nagaraju</span><div class="candidate-track"><div class="candidate-fill" style="width:35.3%;"></div></div><span class="candidate-val">₹91,445</span></div>
+      <div class="candidate-row"><span class="candidate-rank">07</span><span class="candidate-name">Tharun</span><div class="candidate-track"><div class="candidate-fill" style="width:29.0%;"></div></div><span class="candidate-val">₹75,000</span></div>
+      <div class="candidate-row"><span class="candidate-rank">08</span><span class="candidate-name">Sridhar</span><div class="candidate-track"><div class="candidate-fill" style="width:29.0%;"></div></div><span class="candidate-val">₹75,000</span></div>
+      <div class="candidate-row"><span class="candidate-rank">09</span><span class="candidate-name">Jyothi Chalavadhi</span><div class="candidate-track"><div class="candidate-fill" style="width:25.1%;"></div></div><span class="candidate-val">₹65,000</span></div>
+      <div class="candidate-row"><span class="candidate-rank">10</span><span class="candidate-name">Karthik</span><div class="candidate-track"><div class="candidate-fill" style="width:25.1%;"></div></div><span class="candidate-val">₹65,000</span></div>
+    </div>
+  </section>
+
+  <!-- DEBRIEF -->
+  <section class="reveal" style="animation-delay:.2s">
+    <div class="section-head">
+      <h2 class="section-title">Final Debrief</h2>
+      <span class="section-note">what the numbers say</span>
+    </div>
+    <div class="debrief-grid">
+      <div class="debrief-card"><span class="dval">14.93%</span><span class="dlbl">Overall conversion rate — 10 joins from 67 attendees</span></div>
+      <div class="debrief-card"><span class="dval">₹1,22,761</span><span class="dlbl">Average revenue generated per join</span></div>
+      <div class="debrief-card"><span class="dval">₹18,323</span><span class="dlbl">Revenue generated per masterclass attendee</span></div>
+      <div class="debrief-card"><span class="dval">8.38</span><span class="dlbl">Average masterclass attendance per caller</span></div>
+      <div class="debrief-card"><span class="dval">2.5</span><span class="dlbl">Average course joins per converting caller</span></div>
+      <div class="debrief-card"><span class="dval">₹6,26,167</span><span class="dlbl">Single biggest revenue block, owned by one caller</span></div>
+    </div>
+
+    <div class="captains">
+      <div class="captain">
+        <span class="clabel">Top By Attendance</span>
+        <div class="cname">Hema</div>
+        <span class="cval">15 attendees</span>
+      </div>
+      <div class="captain">
+        <span class="clabel">Top By Conversions</span>
+        <div class="cname">Srinidhi</div>
+        <span class="cval">4 joins</span>
+      </div>
+      <div class="captain">
+        <span class="clabel">Top By Revenue</span>
+        <div class="cname">Hema</div>
+        <span class="cval">₹6,26,167</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Digital Nest &middot; Sales Drill Results</span>
+    <span>Masterclass &rarr; Course Conversion Campaign</span>
+  </footer>
+
+</div>
+</body>
+</html>
